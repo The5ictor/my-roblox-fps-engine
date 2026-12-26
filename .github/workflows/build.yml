@@ -1,0 +1,35 @@
+name: Build Roblox Place
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build TacticalFPS.rbxlx with Rojo
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rojo
+        run: |
+          ROJO_VERSION="7.4.4"
+          curl -sSL "https://github.com/rojo-rbx/rojo/releases/download/v${ROJO_VERSION}/rojo-${ROJO_VERSION}-linux-x86_64.zip" -o rojo.zip
+          unzip -o rojo.zip -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/rojo"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/rojo" --version
+
+      - name: Build TacticalFPS.rbxlx
+        run: rojo build default.project.json -o TacticalFPS.rbxlx
+
+      - name: Upload TacticalFPS.rbxlx artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TacticalFPS-rbxlx
+          path: TacticalFPS.rbxlx
+          if-no-files-found: error
